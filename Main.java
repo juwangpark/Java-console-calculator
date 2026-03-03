@@ -1,89 +1,97 @@
 import java.util.Scanner;
+import java.util.InputMismatchException;
 
 // Additionsklasse: Fügt zwei Zahlen zusammen und gibt das Ergebnis aus
-class Addition {
-    // Berechnet die Summe von zwei Zahlen und gibt das Ergebnis aus
-    public void add(double num1, double num2){
-        double result = num1 + num2;
-        System.out.println(num1 + " + " + num2 + " = " + result);
-    }
-}
+class Calculator {
 
-// Subtraktionsklasse: Subtrahiert zwei Zahlen
-class Subtraction {
-    // Berechnet die Differenz von zwei Zahlen und gibt das Ergebnis aus
-    public void subtract(double num1, double num2){
-       double result = num1 - num2;
-       System.out.println(num1 + " - " + num2 + " = " + result);
+    // Addiert zwei Zahlen und gibt das Ergebnis zurück
+    public double add(double num1, double num2){
+        return num1 + num2;
     }
-}
-
-// Multiplikationsklasse: Multipliziert zwei Zahlen
-class Multiplication {
-    // Berechnet das Produkt von zwei Zahlen und gibt das Ergebnis aus
-    public void multiply(double num1, double num2){
-        double result = num1 * num2;
-        System.out.println(num1 + " X " + num2 + " = " + result);
+    
+    // Subtrahiert zwei Zahlen und gibt das Ergebnis zurück
+    public double subtract(double num1, double num2){
+       return num1 - num2;
     }
-}
-
-// Divisionsklasse: Dividiert zwei Zahlen
-class Division {
-    // Berechnet die Division von zwei Zahlen und gibt das Ergebnis aus
-    // Prüft, ob durch 0 geteilt wird
-    public void divide(double num1, double num2){
+    
+    // Multipliziert zwei Zahlen und gibt das Ergebnis zurück
+    public double multiply(double num1, double num2){
+        return num1 * num2;
+    }
+    
+    // Dividiert zwei Zahlen und gibt das Ergebnis zurück
+    // Wirft eine Ausnahme, wenn durch 0 geteilt wird
+    public double divide(double num1, double num2){
         if(num2 == 0){
-            System.out.println("Division durch 0 ist nicht erlaubt.");
-            return;
+            throw new IllegalArgumentException("Division durch 0 ist nicht erlaubt.");
         }
-        double result = num1 / num2;
-        System.out.println(num1 + " / " + num2 + " = " + result);
+        return num1 / num2;
     }
 }
 
 public class Main {
     public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
+        Scanner sc = new Scanner(System.in); // Scanner für die Benutzereingabe
+        double result; // Variable zur Speicherung des Ergebnisses der Berechnung
+        Calculator calc = new Calculator(); // Instanz der Calculator-Klasse
 
         // Schleife wiederholt die Eingabe bei ungültigem Operator
         while (true){
-            System.out.print("Erste Zahl eingeben: ");
-            double n1 = sc.nextDouble();
-            
-            System.out.print("Operator eingeben (+, -, *, /): ");
-            String n2 = sc.next();
-            
-            System.out.print("Zweite Zahl eingeben: ");
-            double n3 = sc.nextDouble();
-            
-            switch(n2){
-                case "+":
-                    Addition ad = new Addition();
-                    ad.add(n1, n3);
-                    break;
+            try{
+                // Eingabe der ersten Zahl
+                System.out.print("Erste Zahl eingeben: ");
+                double num1 = sc.nextDouble();
+                
+                // Eingabe des Operators (+, -, *, /)
+                System.out.print("Operator eingeben (+, -, *, /): ");
+                String op = sc.next();
+                
+                // Eingabe der zweiten Zahl
+                System.out.print("Zweite Zahl eingeben: ");
+                double num2 = sc.nextDouble();
+                
+                // Berechnung basierend auf dem eingegebenen Operator
+                switch(op){
+                    case "+":
+                        result = calc.add(num1, num2); // Addition
+                        break;
+                        
+                    case "-":
+                        result = calc.subtract(num1, num2); // Subtraktion
+                        break;    
                     
-                case "-":
-                    Subtraction su = new Subtraction();
-                    su.subtract(n1, n3);
-                    break;    
+                    case "*":
+                        result = calc.multiply(num1, num2); // Multiplikation
+                        break;    
+                    
+                    case "/":
+                        result = calc.divide(num1, num2); // Division
+                        break;
                 
-                case "*":
-                    Multiplication mu = new Multiplication();
-                    mu.multiply(n1, n3);
-                    break;    
+                    // Falls der Benutzer einen ungültigen Operator eingibt
+                    default:
+                        // Ungültiger Operator, Schleife wiederholen
+                        System.out.println("Ungültiger Operator. Bitte erneut eingeben.");
+                        continue;
+                }
                 
-                case "/":
-                    Division di = new Division();
-                    di.divide(n1, n3);
-                    break;    
+                // Ausgabe des Ergebnisses der Berechnung
+                System.out.println(num1+" "+op+" "+num2+" = "+result);
                 
-                default:
-                    // Ungültiger Operator, Schleife wiederholen
-                    System.out.println("Ungültiger Operator. Bitte erneut eingeben.");
-                    continue;
+                // Schleife beenden, wenn der Operator gültig war
+                break;
             }
-            // Wenn Operator gültig, Schleife beenden
-            break;
+            
+            // Ausnahmebehandlung für Division durch 0
+            catch(IllegalArgumentException e){
+                System.out.println(e.getMessage());
+            }
+            
+            // Ausnahmebehandlung für ungültige Eingabe (nicht eine Zahl)
+            catch(InputMismatchException e){
+                System.out.println("Bitte geben Sie eine gültige Zahl!");
+                sc.nextLine(); // Puffer wird geleert, um den Fehler zu beheben
+            }
         }        
     }
 }
